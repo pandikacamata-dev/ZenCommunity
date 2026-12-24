@@ -1,0 +1,36 @@
+
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZenCommunity SA:MP</title>
+<style>
+:root{--bg:#e9edf2;--card:#fff;--text:#14213d;--line:#b9c3d1;--accent:#c2410c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Trebuchet MS",sans-serif}main{max-width:27rem;margin:auto;padding:2rem 1rem}h1{text-align:center;font-size:clamp(1.6rem,8vw,2.4rem);line-height:1.1}h2{font-size:1.2rem}form,.mod,.welcome{background:white;border-radius:10px;padding:1rem;margin-bottom:1rem}input{width:100%;padding:.7rem;margin-bottom:.7rem;border:1px solid var(--line);border-radius:6px;font:inherit}button{padding:.6rem 1rem;border:0;border-radius:6px;background:var(--accent);color:white;font:inherit;cursor:pointer}.hidden{display:none!important}.msg{background:#fff7ed;padding:.7rem;border-radius:7px;margin-bottom:1rem}.muted{font-size:.9rem;color:#64748b}.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}a{color:var(--accent);overflow-wrap:anywhere}
+
+#musicGate{position:fixed;inset:0;z-index:99;background:rgba(8,15,30,.96);display:grid;place-items:center;padding:1.2rem}
+#musicGate .gate-card{width:min(100%,23rem);padding:2rem 1.3rem;background:#fff;border-radius:14px;text-align:center}
+#musicGate h2{font-size:1.5rem;margin:.2rem 0 .6rem}
+#musicGate p{color:#64748b;margin:0 0 1.2rem}
+#musicToggle{position:fixed;right:14px;bottom:14px;z-index:20;background:#334155}
+</style></head><body>
+<div id="musicGate"><div class="gate-card"><h2>Selamat Datang</h2><p>Tekan tombol di bawah untuk masuk ke ZenCommunity dan memutar musik.</p><button id="enterSite">Masuk ke Website</button></div></div>
+<audio id="bgMusic" src="/bts.mp3" preload="auto" loop></audio>
+<button id="musicToggle" class="hidden" type="button">♫ Musik: ON</button>
+<main>
+<img src="/logo.svg" alt="ZenCommunity" style="display:block;width:100%;max-width:260px;margin:0 auto">
+<h1>ZenCommunity SA:MP</h1><div id="msg" class="msg hidden"></div>
+<section id="auth"><form id="login"><h2>Masuk</h2><input name="username" placeholder="Username" required><input name="password" type="password" placeholder="Password" required><button>Masuk</button></form>
+<form id="register"><h2>Daftar</h2><input name="username" placeholder="Username" required><input name="password" type="password" placeholder="Password minimal 8 karakter" required><button>Daftar</button><p class="muted">Pendaftar pertama otomatis menjadi admin.</p></form></section>
+<section id="app" class="hidden"><div class="welcome row"><span id="hello"></span><button id="logout">Keluar</button></div>
+<form id="add" class="hidden"><h2>Tambah mod</h2><input name="name" placeholder="Nama mod" required maxlength="120"><input name="link" type="url" placeholder="Tautan HTTPS" required><button>Bagikan</button></form><h2>Daftar mod</h2><div id="mods"></div></section></main>
+<script>
+const $=s=>document.querySelector(s),msg=$('#msg');function say(t){msg.textContent=t;msg.classList.remove('hidden')}
+async function api(path,data){let r=await fetch(path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||'Gagal');return d}
+function show(u){$('#auth').classList.toggle('hidden',!!u);$('#app').classList.toggle('hidden',!u);if(u){$('#hello').textContent='Halo, '+u.username+(u.role==='admin'?' (Admin)':'');$('#add').classList.toggle('hidden',u.role!=='admin');load()}}
+async function load(){try{let d=await api('/api/mods');$('#mods').replaceChildren();if(!d.mods.length){$('#mods').textContent='Belum ada mod.';return}for(let m of d.mods){let el=document.createElement('div');el.className='mod';let b=document.createElement('b');b.textContent=m.name;let a=document.createElement('a');a.href=m.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Unduh mod';el.append(b,document.createElement('br'),a);if(!$('#add').classList.contains('hidden')){let del=document.createElement('button');del.textContent='Hapus';del.onclick=async()=>{if(confirm('Hapus mod ini?'))try{await api('/api/mods',{action:'delete',id:m.id});load()}catch(e){say(e.message)}};el.append(document.createElement('br'),del)}$('#mods').append(el)}}catch(e){say(e.message)}}
+for(let id of ['login','register'])$('#'+id).onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);try{let d=await api('/api/auth',{action:id,username:f.get('username'),password:f.get('password')});e.target.reset();show(d.user);say('Berhasil.')}catch(x){say(x.message)}};
+$('#logout').onclick=async()=>{try{await api('/api/auth',{action:'logout'});show(null);say('Berhasil keluar.')}catch(e){say(e.message)}};
+$('#add').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);try{await api('/api/mods',{action:'add',name:f.get('name'),link:f.get('link')});e.target.reset();load();say('Mod ditambahkan.')}catch(x){say(x.message)}};
+
+const music=$('#bgMusic'), musicBtn=$('#musicToggle'), gate=$('#musicGate');
+$('#enterSite').onclick=async()=>{gate.classList.add('hidden');musicBtn.classList.remove('hidden');try{await music.play();musicBtn.textContent='♫ Musik: ON'}catch(e){musicBtn.textContent='♫ Putar Musik'}};
+musicBtn.onclick=async()=>{if(music.paused){try{await music.play();musicBtn.textContent='♫ Musik: ON'}catch(e){say('Musik belum bisa diputar. Coba tekan lagi.')}}else{music.pause();musicBtn.textContent='♫ Musik: OFF'}};
+(async()=>{try{show((await api('/api/me')).user)}catch(e){say(e.message)}})();
+
+</script></body></html>
