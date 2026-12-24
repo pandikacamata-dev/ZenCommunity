@@ -1,0 +1,1 @@
+{"name":"zencommunity-samp","version":"1.0.0","type":"module","scripts":{"dev":"vercel dev"},"dependencies":{"@neondatabase/serverless":"^1.0.2","bcryptjs":"^3.0.2"},"devDependencies":{"vercel":"^48.0.0"}}
