@@ -1,15 +1,15 @@
-# ZenCommunity SA:MP
+# ZenCommunity
 
-## Perubahan terbaru
-- Tampilan kartu file publik mengikuti referensi: kartu gelap dengan garis aksen emas.
-- Kartu menampilkan gambar cover, nama file, link, description, sumber link, tanggal, dan tombol **Buka Link**.
-- Member yang login dapat memberi atau mengubah rating bintang 1–5. Rating rata-rata dan jumlah penilaian ditampilkan pada kartu.
-- Admin tetap dapat mengunggah file dengan gambar yang dipilih dari Galeri HP.
-- Menu ☰ dan Log out tetap tersedia; bagian sapaan akun dan daftar file pada halaman login tidak ditampilkan.
+Versi ini menambahkan tombol **Hapus postingan** yang hanya ditampilkan kepada akun admin.
+
+## Fitur
+- Login dan pendaftaran akun.
+- Akun pertama yang terdaftar otomatis menjadi admin.
+- Admin dapat mengunggah file, deskripsi, link HTTPS, dan cover dari galeri.
+- Admin dapat menghapus postingan melalui tombol **Hapus postingan** pada kartu file.
+- Member biasa hanya dapat melihat postingan, membuka link, dan memberi rating; tombol hapus tidak ditampilkan.
+- Endpoint penghapusan memeriksa sesi login dan role admin di server.
+- Rating bintang 1–5.
 
 ## Deploy
-1. Upload isi ZIP ke GitHub atau deploy melalui Vercel.
-2. Pastikan `DATABASE_URL` dan `SESSION_SECRET` sudah diatur di Vercel.
-3. Redeploy. Tabel rating dan kolom tanggal dibuat otomatis saat API pertama dipanggil.
-
-Catatan: Pengguna harus login untuk memberi rating. Kartu file publik ditampilkan setelah pengguna masuk ke halaman komunitas.
+Gunakan konfigurasi Vercel dan database Neon sebelumnya. Pastikan environment variables `DATABASE_URL` dan `SESSION_SECRET` (minimal 32 karakter) tetap terpasang.
