@@ -15,6 +15,7 @@ export default async function handler(req,res){
   if(!process.env.DATABASE_URL||secret.length<32) return reply(res,500,{error:'Atur DATABASE_URL dan SESSION_SECRET (minimal 32 karakter) di Vercel.'});
   await init(); const u=current(req); const action=req.body?.action;
   if(req.method==='GET'&&req.url.startsWith('/api/me')) return reply(res,200,{user:u?{username:u.name,role:u.role}:null});
+  if(req.method==='GET'&&req.url.startsWith('/api/admin/stats')){if(!u)return reply(res,401,{error:'Login dulu.'});if(u.role!=='admin')return reply(res,403,{error:'Khusus admin.'});const a=await sql`SELECT COUNT(*)::int AS members,COUNT(*) FILTER (WHERE role='admin')::int AS admins FROM users`;const b=await sql`SELECT COUNT(*)::int AS files FROM mods`;return reply(res,200,{members:a[0].members,admins:a[0].admins,files:b[0].files})}
   if(req.method==='GET'&&req.url.startsWith('/api/mods')){const mods=await sql`SELECT m.id,m.name,m.link,m.description,m.image,m.created_at,COALESCE((SELECT ROUND(AVG(r.rating)::numeric,1) FROM mod_ratings r WHERE r.mod_id=m.id),0) AS average_rating,(SELECT COUNT(*) FROM mod_ratings r WHERE r.mod_id=m.id) AS rating_count,(SELECT r.rating FROM mod_ratings r WHERE r.mod_id=m.id AND r.user_id=${u?.id||0} LIMIT 1) AS my_rating FROM mods m ORDER BY m.id DESC`;return reply(res,200,{mods})}
   if(req.method!=='POST')return reply(res,405,{error:'Method tidak diizinkan.'});
   const origin=req.headers.origin;if(origin&&new URL(origin).host!==req.headers.host)return reply(res,403,{error:'Origin tidak valid.'});
