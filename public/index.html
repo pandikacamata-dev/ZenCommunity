@@ -10,8 +10,48 @@ main{width:min(100% - 28px,1000px);margin:auto;padding:24px 0 34px}.topbar{displ
 #musicToggle{position:fixed;right:14px;bottom:14px;z-index:20;background:#111827ed;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 13px}
 @media(max-width:600px){main{width:min(100% - 22px,1000px);padding-top:12px}.hero{padding-top:34px}.upload-card form{grid-template-columns:1fr}.welcome{align-items:flex-start}.section-head{align-items:flex-start;flex-direction:column}}
 .brand span{font-size:.9rem;line-height:1.25}.hero h1{font-size:clamp(1.6rem,7.5vw,3rem);line-height:1.15;overflow-wrap:break-word}
-</style></head><body>
-<audio id="bgMusic" src="/bts.mp3" preload="auto" loop></audio><button id="musicToggle" type="button">♪ Suara nyala</button>
+</style><link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+#enter{position:fixed;inset:0;z-index:99;width:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;cursor:pointer;color:#fff;background:radial-gradient(120% 28% at 50% 0,#383838,transparent),#070707;transition:opacity .8s,visibility .8s}
+#enter.out{opacity:0;visibility:hidden}
+#enter q{quotes:none;font:italic 1.35rem/1.55 'Noto Serif',Georgia,serif;animation:muncul 1.4s ease both}
+#enter small{color:#777;font:600 .65rem system-ui,sans-serif;letter-spacing:.3em;animation:muncul 1.4s .7s ease both}
+@keyframes muncul{from{opacity:0;transform:translateY(10px)}}
+</style>
+<style>
+body.masuk .topbar{animation:turun .6s ease backwards}
+body.masuk .hero>*{animation:naik .7s cubic-bezier(.2,.9,.25,1.15) backwards}
+body.masuk .hero>:nth-child(2){animation-delay:.12s}
+body.masuk .hero>:nth-child(3){animation-delay:.24s}
+body.masuk .hero>:nth-child(4){animation-delay:.36s}
+body.masuk .hero>.hero-mark{animation:naik .7s backwards,melayang 4s .7s ease-in-out infinite}
+article{animation:naik .6s ease backwards;transition:transform .25s,box-shadow .25s}
+article:nth-child(2){animation-delay:.1s}
+article:nth-child(n+3){animation-delay:.2s}
+article:hover{transform:translateY(-4px)}
+main button,main a{transition:transform .15s}
+main button:active,main a:active{transform:scale(.95)}
+.menu-pop:not(.hidden){animation:turun .2s ease}
+@keyframes naik{from{opacity:0;transform:translateY(26px)}}
+@keyframes turun{from{opacity:0;transform:translateY(-12px)}}
+@keyframes melayang{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* neumorphism */
+:root{--nb:#121826;--no:7px 7px 16px #080b12,-7px -7px 16px #1c253a;--ni:inset 4px 4px 9px #080b12,inset -4px -4px 9px #1c253a}
+body{background:var(--nb)}
+article,.auth-card,.menu-pop,.menu-btn,.sound,main button,main a.button,main article a:not(.file-url){background-color:var(--nb);box-shadow:var(--no);border-color:transparent}
+article,.auth-card{border-radius:22px;background-image:none}
+article:hover{box-shadow:var(--no)}
+main button:active,main article a:not(.file-url):active{box-shadow:var(--ni)}
+main input,main textarea{background:var(--nb);box-shadow:var(--ni);border-color:transparent}
+main article a:not(.file-url),main .auth-card button{color:#7ce8dd;background-image:none}
+</style>
+</head><body>
+<button id="enter" type="button"><q>dari satu server,<br>jadi satu keluarga ♡</q><small>ketuk untuk masuk · suara aktif</small></button>
+
+<audio id="bgMusic" src="/bts.mp3" preload="auto" loop></audio>
 <main><header class="topbar"><div class="brand"><img src="/logo.svg" alt=""><span>Veltrix Community SA:MP</span></div><div class="top-actions"><button id="musicTop" class="sound" type="button">♪ Suara nyala</button><div id="menuWrap" class="menu-wrap hidden"><button id="menuBtn" class="menu-btn" type="button" aria-label="Menu" aria-expanded="false">☰</button><div id="menuPop" class="menu-pop hidden"><button id="menuUpload" type="button">Upload File</button><button id="menuStats" type="button">Statistik Member</button><button id="logout" type="button">Log out</button></div></div></div></header>
 <section class="hero"><img class="hero-mark" src="/logo.svg" alt="Veltrix Community SA:MP"><h1>Veltrix Community SA:MP</h1><p class="subtitle">File Publik SA-MP Mobile</p><span class="hero-chip">● Komunitas SA:MP Android</span></section>
 <div id="msg" class="msg hidden"></div>
@@ -38,7 +78,7 @@ $('#menuBtn').onclick=()=>{let open=$('#menuPop').classList.toggle('hidden');$('
 $('#menuUpload').onclick=()=>{$('#menuPop').classList.add('hidden');$('#memberStats').classList.add('hidden');$('#add').classList.remove('hidden');$('#add').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#menuStats').onclick=async()=>{$('#menuPop').classList.add('hidden');$('#add').classList.add('hidden');$('#memberStats').classList.remove('hidden');$('#memberStats').scrollIntoView({behavior:'smooth',block:'start'});try{const d=await api('/api/admin/stats');$('#memberCount').textContent=d.members;$('#adminCount').textContent=d.admins;$('#adminFileCount').textContent=d.files;$('#memberNames').innerHTML=d.users.length?d.users.map(x=>`<article class="file-card"><div class="file-top"><div class="file-icon">♙</div><div><h3>${esc(x.username)}</h3><p>${esc(x.role==='admin'?'Admin':'Member')}</p></div></div></article>`).join(''):'<div class="empty">Belum ada member.</div>'}catch(e){say(e.message)}};document.addEventListener('click',e=>{if(!$('#menuWrap').contains(e.target)){$('#menuPop').classList.add('hidden');$('#menuBtn').setAttribute('aria-expanded','false')}});$('#logout').onclick=async()=>{try{await api('/api/auth',{action:'logout'});show(null);say('Berhasil keluar.')}catch(e){say(e.message)}};
 $('#addForm').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);const button=e.target.querySelector('button');try{button.disabled=true;button.textContent='Mengupload…';const image=await compressImage(f.get('image'));await api('/api/mods',{action:'add',name:f.get('name'),link:f.get('link'),description:f.get('description'),image});e.target.reset();say('File berhasil diupload.');await loadFiles()}catch(x){say(x.message)}finally{button.disabled=false;button.textContent='+ Upload file'}};
-const music=$('#bgMusic'),musicBtn=$('#musicToggle'),topBtn=$('#musicTop');function musicLabel(){let t=music.paused?'♪ Suara nyala':'♪ Suara mati';musicBtn.textContent=t;topBtn.textContent=t}async function toggleMusic(){if(music.paused){try{await music.play()}catch(e){say('Tekan sekali lagi untuk memutar musik.')}}else music.pause();musicLabel()}musicBtn.onclick=toggleMusic;topBtn.onclick=toggleMusic;
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#musicToggle,#musicTop'))music.play().then(musicLabel).catch(()=>{})},{once:true});
+const music=$('#bgMusic'),topBtn=$('#musicTop');function musicLabel(){let t=music.paused?'♪ Suara nyala':'♪ Suara mati';topBtn.textContent=t}async function toggleMusic(){if(music.paused){try{await music.play()}catch(e){say('Tekan sekali lagi untuk memutar musik.')}}else music.pause();musicLabel()}topBtn.onclick=toggleMusic;
+$('#enter').onclick=()=>{$('#enter').classList.add('out');document.body.classList.add('masuk');music.play().then(musicLabel).catch(()=>{})};
 (async()=>{try{show((await api('/api/me')).user)}catch(e){show(null)}await loadFiles()})();
 </script></body></html>
