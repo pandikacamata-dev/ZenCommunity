@@ -84,8 +84,11 @@ article:hover{box-shadow:0 0 28px rgba(48,209,88,.55),0 0 0 1px rgba(48,209,88,.
 </style>
 <link rel="icon" href="/logo.jpg">
 <style>.brand img,.hero-mark{border-radius:50%;object-fit:cover!important;border:2px solid #30d158;box-shadow:0 0 16px rgba(48,209,88,.5)}.hero .hero-mark{width:140px;height:140px;max-width:140px}</style>
+<style>
+main #player button:not(#disc),main #player button:not(#disc):active{background:none;box-shadow:none;border:0}
+</style>
 </head><body>
-<button id="enter" type="button"><q>dari satu server,<br>jadi satu keluarga ♡</q><small>ketuk untuk masuk · suara aktif</small></button>
+<button id="enter" type="button"><small>ketuk untuk masuk ke web · suara aktif</small></button>
 
 <audio id="bgMusic" src="/1.mp3" preload="auto"></audio>
 <main><header class="topbar"><div class="brand"><img src="/logo.jpg" alt=""><span>Veltrix Community SA:MP</span></div><div class="top-actions"><div id="player"><button id="disc" type="button" aria-label="Putar atau jeda"><i></i></button><button id="prev" type="button" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9 12z"/></svg></button><button id="pp" type="button" aria-label="Putar atau jeda"><svg viewBox="0 0 24 24" class="ply"><path d="M8 5v14l11-7z"/></svg><svg viewBox="0 0 24 24" class="pau"><path d="M7 5h3.5v14H7zM13.500 5H17v14h-3.5z"/></svg></button><button id="next" type="button" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5l10 7-10 7z"/></svg></button><button id="mute" type="button" aria-label="Bisukan"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12-.5a4.5 4.5 0 0 1 0 7z"/></svg></button></div><div id="menuWrap" class="menu-wrap hidden"><button id="menuBtn" class="menu-btn" type="button" aria-label="Menu" aria-expanded="false">☰</button><div id="menuPop" class="menu-pop hidden"><button id="menuUpload" type="button">Upload File</button><button id="menuStats" type="button">Statistik Member</button><button id="logout" type="button">Log out</button></div></div></div></header>
